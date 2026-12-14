@@ -53,7 +53,8 @@ macro_rules! flatdata_read_bytes {
         let data: *const u8 = unsafe { bytes.add(byte_offset) };
 
         if $num_bits == 1 {
-            (unsafe { *data } & (1 << bit_offset) != 0) as $T
+            let result = (unsafe { *data } & (1 << bit_offset) != 0) as u8;
+            flatdata_read_bytes!(@extend, $T, result, $num_bits)
         } else {
             let num_bytes: usize = std::cmp::min( 8, ($num_bits + bit_offset).div_ceil(8));
             let mut result: u64 = 0;
@@ -63,7 +64,7 @@ macro_rules! flatdata_read_bytes {
 
             let read_bits = num_bytes * 8 - bit_offset;
             if read_bits < $num_bits {
-                let temp = u64::from(unsafe { *data.add(byte_offset + num_bytes) });
+                let temp = u64::from(unsafe { *data.add(num_bytes) });
                 result |= temp << read_bits % (num_bytes * 8);
             }
             result = flatdata_read_bytes!(@mask, result, $num_bits);
