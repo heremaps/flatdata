@@ -76,7 +76,7 @@ fn read_and_validate_coappearances(
     let data: Vec<_> = vertices_data.at(0).collect();
     assert_eq!(data.len(), 1);
     match data[0] {
-        coappearances::VerticesDataRef::UnaryRelation(ref data) => {
+        coappearances::VerticesDataRef::UnaryRelation(data) => {
             assert_eq!(g.strings().substring(data.kind_ref() as usize)?, "maid");
             assert_eq!(
                 g.strings()
@@ -84,13 +84,13 @@ fn read_and_validate_coappearances(
                 "Anna Arkadyevna Karenina"
             );
         }
-        _ => assert!(false),
+        _ => panic!("unexpected variant"),
     };
 
     let data: Vec<_> = vertices_data.at(1).collect();
     assert_eq!(data.len(), 1);
     match data[0] {
-        coappearances::VerticesDataRef::UnaryRelation(ref data) => {
+        coappearances::VerticesDataRef::UnaryRelation(data) => {
             assert_eq!(
                 g.strings().substring(data.kind_ref() as usize)?,
                 "housekeeper"
@@ -101,13 +101,13 @@ fn read_and_validate_coappearances(
                 "Konstantin Dmitrievitch Levin"
             );
         }
-        _ => assert!(false),
+        _ => panic!("unexpected variant"),
     };
 
     let data: Vec<_> = vertices_data.at(vertices_data.len() - 1).collect();
     assert_eq!(data.len(), 1);
     match data[0] {
-        coappearances::VerticesDataRef::UnaryRelation(ref data) => {
+        coappearances::VerticesDataRef::UnaryRelation(data) => {
             assert_eq!(
                 g.strings().substring(data.kind_ref() as usize)?,
                 "gambling friend"
@@ -118,7 +118,7 @@ fn read_and_validate_coappearances(
                 "Count Alexey Kirillovitch Vronsky"
             );
         }
-        _ => assert!(false),
+        _ => panic!("unexpected variant"),
     };
     Ok(())
 }
@@ -157,7 +157,7 @@ fn check_files(name_a: &path::Path, name_b: &path::Path) {
     );
 }
 
-fn check_resource(from: &path::PathBuf, to: &path::PathBuf, resource_name: &str) {
+fn check_resource(from: &path::Path, to: &path::Path, resource_name: &str) {
     check_files(&from.join(resource_name), &to.join(resource_name));
     check_files(
         &from.join(format!("{}.schema", resource_name)),
@@ -184,7 +184,7 @@ fn copy_coappearances_archive(
 
     // copy data
     let mut meta = coappearances::Meta::new();
-    meta.fill_from(&g.meta());
+    meta.fill_from(g.meta());
     gb.set_meta(&meta).expect("set_meta failed");
     check_resource(&source_archive_path, &archive_path, "meta");
 
@@ -192,7 +192,7 @@ fn copy_coappearances_archive(
         let mut vertices = gb.start_vertices().expect("start_vertices failed");
         for v in g.vertices().iter() {
             let w = vertices.grow().expect("grow failed");
-            w.fill_from(&v);
+            w.fill_from(v);
         }
         vertices.close().expect("close failed");
     }
@@ -200,14 +200,14 @@ fn copy_coappearances_archive(
 
     let mut edges = flatdata::Vector::<coappearances::Coappearance>::new();
     for e in g.edges().iter() {
-        edges.grow().fill_from(&e);
+        edges.grow().fill_from(e);
     }
     // add final sentinel
     let sentinel = edges.grow();
     sentinel.set_first_chapter_ref(g.edges()[g.edges().len() - 1].chapters_range().end);
-    sentinel.set_a_ref(std::u16::MAX as u32);
-    sentinel.set_b_ref(std::u16::MAX as u32);
-    gb.set_edges(&edges.as_view()).expect("set_edges failed");
+    sentinel.set_a_ref(u16::MAX as u32);
+    sentinel.set_b_ref(u16::MAX as u32);
+    gb.set_edges(edges.as_view()).expect("set_edges failed");
 
     check_resource(&source_archive_path, &archive_path, "edges");
 
@@ -219,19 +219,19 @@ fn copy_coappearances_archive(
             let mut new_item = vertices_data.grow().expect("grow failed");
             for element in item {
                 match element {
-                    coappearances::VerticesDataRef::Nickname(ref nickname) => {
+                    coappearances::VerticesDataRef::Nickname(nickname) => {
                         let new_element = new_item.add_nickname();
                         new_element.fill_from(nickname);
                     }
-                    coappearances::VerticesDataRef::Description(ref desc) => {
+                    coappearances::VerticesDataRef::Description(desc) => {
                         let new_element = new_item.add_description();
                         new_element.fill_from(desc);
                     }
-                    coappearances::VerticesDataRef::UnaryRelation(ref rel) => {
+                    coappearances::VerticesDataRef::UnaryRelation(rel) => {
                         let new_element = new_item.add_unary_relation();
                         new_element.fill_from(rel);
                     }
-                    coappearances::VerticesDataRef::BinaryRelation(ref rel) => {
+                    coappearances::VerticesDataRef::BinaryRelation(rel) => {
                         let new_element = new_item.add_binary_relation();
                         new_element.fill_from(rel);
                     }
@@ -246,10 +246,10 @@ fn copy_coappearances_archive(
 
     let mut chapters = flatdata::Vector::<coappearances::Chapter>::new();
     for ch in g.chapters().iter() {
-        chapters.grow().fill_from(&ch);
+        chapters.grow().fill_from(ch);
     }
 
-    gb.set_chapters(&chapters.as_view())
+    gb.set_chapters(chapters.as_view())
         .expect("set_chapters failed");
     check_resource(&source_archive_path, &archive_path, "chapters");
 

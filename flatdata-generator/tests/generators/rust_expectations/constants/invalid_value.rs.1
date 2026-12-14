@@ -2,22 +2,19 @@ impl Bar {
     #[inline]
     pub fn invalid_zero(&self) -> Option<i8> {
         let value = flatdata_read_bytes!(i8, self.data.as_ptr(), 0, 8);
-        let x = unsafe { std::mem::transmute::<i8, i8>(value) };
-        Some(x).filter(|&x| x != super::n::INVALID_ZERO)
+        Some(value).filter(|&x| x != super::n::INVALID_ZERO)
     }
 
     #[inline]
     pub fn invalid_min_int(&self) -> Option<i8> {
         let value = flatdata_read_bytes!(i8, self.data.as_ptr(), 8, 8);
-        let x = unsafe { std::mem::transmute::<i8, i8>(value) };
-        Some(x).filter(|&x| x != super::n::INVALID_MIN_INT)
+        Some(value).filter(|&x| x != super::n::INVALID_MIN_INT)
     }
 
     #[inline]
     pub fn invalid_max_int(&self) -> Option<i8> {
         let value = flatdata_read_bytes!(i8, self.data.as_ptr(), 16, 8);
-        let x = unsafe { std::mem::transmute::<i8, i8>(value) };
-        Some(x).filter(|&x| x != super::n::INVALID_MAX_INT)
+        Some(value).filter(|&x| x != super::n::INVALID_MAX_INT)
     }
 
 }

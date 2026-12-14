@@ -6,6 +6,11 @@ pub struct StructEnumI8 {
 
 impl StructEnumI8 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -40,7 +45,7 @@ impl StructEnumI8 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -52,7 +57,7 @@ impl StructEnumI8 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -119,6 +124,11 @@ pub struct StructEnumU8 {
 
 impl StructEnumU8 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -153,7 +163,7 @@ impl StructEnumU8 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -165,7 +175,7 @@ impl StructEnumU8 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -232,6 +242,11 @@ pub struct StructEnumI16 {
 
 impl StructEnumI16 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -266,7 +281,7 @@ impl StructEnumI16 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -278,7 +293,7 @@ impl StructEnumI16 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -345,6 +360,11 @@ pub struct StructEnumU16 {
 
 impl StructEnumU16 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -379,7 +399,7 @@ impl StructEnumU16 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -391,7 +411,7 @@ impl StructEnumU16 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -458,6 +478,11 @@ pub struct StructEnumI32 {
 
 impl StructEnumI32 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -492,7 +517,7 @@ impl StructEnumI32 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -504,7 +529,7 @@ impl StructEnumI32 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -571,6 +596,11 @@ pub struct StructEnumU32 {
 
 impl StructEnumU32 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -605,7 +635,7 @@ impl StructEnumU32 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -617,7 +647,7 @@ impl StructEnumU32 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -684,6 +714,11 @@ pub struct StructEnumI64 {
 
 impl StructEnumI64 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -718,7 +753,7 @@ impl StructEnumI64 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -730,7 +765,7 @@ impl StructEnumI64 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -797,6 +832,11 @@ pub struct StructEnumU64 {
 
 impl StructEnumU64 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -831,7 +871,7 @@ impl StructEnumU64 {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -843,7 +883,7 @@ impl StructEnumU64 {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -903,6 +943,8 @@ impl StructEnumU64 {
     }
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(i8)]
 pub enum EnumI8 {
     Value = 0,
@@ -914,6 +956,8 @@ impl flatdata::helper::Int for EnumI8 {
     const IS_SIGNED: bool = true;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u8)]
 pub enum EnumU8 {
     Value = 0,
@@ -925,6 +969,8 @@ impl flatdata::helper::Int for EnumU8 {
     const IS_SIGNED: bool = false;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(i16)]
 pub enum EnumI16 {
     Value = 0,
@@ -936,6 +982,8 @@ impl flatdata::helper::Int for EnumI16 {
     const IS_SIGNED: bool = true;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u16)]
 pub enum EnumU16 {
     Value = 0,
@@ -947,6 +995,8 @@ impl flatdata::helper::Int for EnumU16 {
     const IS_SIGNED: bool = false;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(i32)]
 pub enum EnumI32 {
     Value = 0,
@@ -958,6 +1008,8 @@ impl flatdata::helper::Int for EnumI32 {
     const IS_SIGNED: bool = true;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u32)]
 pub enum EnumU32 {
     Value = 0,
@@ -969,6 +1021,8 @@ impl flatdata::helper::Int for EnumU32 {
     const IS_SIGNED: bool = false;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(i64)]
 pub enum EnumI64 {
     Value = 0,
@@ -980,6 +1034,8 @@ impl flatdata::helper::Int for EnumI64 {
     const IS_SIGNED: bool = true;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u64)]
 pub enum EnumU64 {
     Value = 0,

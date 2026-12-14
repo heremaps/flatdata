@@ -3,6 +3,8 @@ pub mod a {
 use flatdata::{flatdata_read_bytes, flatdata_write_bytes};
 
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u8)]
 pub enum Bar {
     Value = 0,
@@ -25,6 +27,8 @@ pub mod b {
 use flatdata::{flatdata_read_bytes, flatdata_write_bytes};
 
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u8)]
 pub enum Bar {
     Value = 0,
@@ -54,6 +58,11 @@ pub struct Foo {
 
 impl Foo {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -88,7 +97,7 @@ impl Foo {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -100,7 +109,7 @@ impl Foo {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -178,6 +187,11 @@ pub struct Foo {
 
 impl Foo {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 1]}
     }
@@ -212,7 +226,7 @@ impl Foo {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -224,7 +238,7 @@ impl Foo {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < 1 {
+        if data.is_empty() {
             assert_eq!(data.len(), 1);
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }

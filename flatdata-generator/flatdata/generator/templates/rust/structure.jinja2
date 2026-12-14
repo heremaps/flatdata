@@ -12,6 +12,11 @@ pub struct {{struct.name}} {
 
 impl {{ struct.name }} {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; {{ struct.size_in_bytes }}]}
     }
@@ -47,7 +52,7 @@ impl {{ struct.name }} {
     /// Create reference from byte array
     pub fn from_bytes_slice(data: &[u8]) -> Result<&Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < {{ struct.size_in_bytes }} {
+        if {% if struct.size_in_bytes == 1 %}data.is_empty(){% else %}data.len() < {{ struct.size_in_bytes }}{% endif %} {
             assert_eq!(data.len(), {{ struct.size_in_bytes }});
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -59,7 +64,7 @@ impl {{ struct.name }} {
     /// Create reference from byte array
     pub fn from_bytes_slice_mut(data: &mut [u8]) -> Result<&mut Self, flatdata::ResourceStorageError> {
         // We cannot rely on TryFrom here, since it does not yet support > 33 bytes
-        if data.len() < {{ struct.size_in_bytes }} {
+        if {% if struct.size_in_bytes == 1 %}data.is_empty(){% else %}data.len() < {{ struct.size_in_bytes }}{% endif %} {
             assert_eq!(data.len(), {{ struct.size_in_bytes }});
             return Err(flatdata::ResourceStorageError::UnexpectedDataSize);
         }
@@ -95,12 +100,21 @@ impl {{ struct.name }} {
     {% endif %}
     #[inline]
     pub fn {{ field.name | escape_rust_keywords }}(&self) -> {% if field.invalid_value %}Option<{{ field | field_type }}>{% else %}{{ field | field_type }}{% endif %} {
+        {% set is_enum = (field | primitive_type) != (field | field_type) %}
+        {% if not field.invalid_value and not is_enum %}
+        flatdata_read_bytes!({{ field | primitive_type }}, self.data.as_ptr(), {{ field.offset }}, {{ field.type.width }})
+        {% else %}
         let value = flatdata_read_bytes!({{ field | primitive_type }}, self.data.as_ptr(), {{ field.offset }}, {{ field.type.width }});
         {% if field.invalid_value %}
+        {% if is_enum %}
         let x = unsafe { std::mem::transmute::<{{ field | primitive_type }}, {{ field | field_type }}>(value) };
         Some(x).filter(|&x| x != {{ fully_qualified_name(struct, field.invalid_value.node) }})
         {% else %}
+        Some(value).filter(|&x| x != {{ fully_qualified_name(struct, field.invalid_value.node) }})
+        {% endif %}
+        {% else %}
         unsafe { std::mem::transmute::<{{ field | primitive_type }}, {{ field | field_type }}>(value) }
+        {% endif %}
         {% endif %}
     }
 
@@ -111,7 +125,7 @@ impl {{ struct.name }} {
     #[inline]
     pub fn {{ field.range | escape_rust_keywords }}(&self) -> std::ops::Range<{% if field.invalid_value %}Option<{{ field | field_type }}>{% else %}{{ field | field_type }}{% endif %}> {
         let start = flatdata_read_bytes!({{ field.type.name }}, self.data.as_ptr(), {{ field.offset }}, {{ field.type.width }});
-        let end = flatdata_read_bytes!({{ field.type.name }}, self.data.as_ptr(), {{ field.offset }} + {{ struct.size_in_bytes }} * 8, {{ field.type.width }});
+        let end = flatdata_read_bytes!({{ field.type.name }}, self.data.as_ptr(), {{ field.offset + struct.size_in_bytes * 8 }}, {{ field.type.width }});
         {% if field.invalid_value %}
         let check = |x| {% if field.invalid_value %}Some(x).filter(|&x| x != {{ fully_qualified_name(struct, field.invalid_value.node) }}{% else %}x{% endif %};
         check(start)..check(end)

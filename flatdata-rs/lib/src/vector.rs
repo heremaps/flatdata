@@ -308,7 +308,7 @@ where
     ///
     /// An external vector *must* be closed
     pub fn close(mut self) -> Result<&'a [T], ResourceStorageError> {
-        if self.data.len() > 0 || self.len == 0 {
+        if !self.data.is_empty() || self.len == 0 {
             self.flush().map_err(|e| {
                 ResourceStorageError::from_io_error(e, self.resource_handle.name().into())
             })?;
@@ -343,6 +343,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::reversed_empty_ranges)]
     fn test_vector_range() {
         let mut v: Vector<R> = Vector::with_len(3);
         v[0].set_first_x(10);

@@ -11,6 +11,11 @@ pub struct S {
 
 impl S {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 8]}
     }
@@ -82,8 +87,7 @@ unsafe impl flatdata::NoOverlap for S {}
 impl S {
     #[inline]
     pub fn x(&self) -> u64 {
-        let value = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 64);
-        unsafe { std::mem::transmute::<u64, u64>(value) }
+        flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 64)
     }
 
 }
@@ -131,7 +135,7 @@ impl X {
     }
 
     #[inline]
-    pub fn payload(&self) -> flatdata::RawData {
+    pub fn payload(&self) -> flatdata::RawData<'_> {
         self.payload
     }
 
@@ -151,7 +155,7 @@ impl X {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -163,7 +167,7 @@ impl X {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("payload", schema::x::resources::PAYLOAD));
-            check("payload", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("payload", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
 
         Ok(Self {
@@ -256,6 +260,11 @@ pub struct S {
 
 impl S {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 8]}
     }
@@ -327,8 +336,7 @@ unsafe impl flatdata::NoOverlap for S {}
 impl S {
     #[inline]
     pub fn x(&self) -> u64 {
-        let value = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 64);
-        unsafe { std::mem::transmute::<u64, u64>(value) }
+        flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 64)
     }
 
 }
@@ -376,7 +384,7 @@ impl X {
     }
 
     #[inline]
-    pub fn payload(&self) -> flatdata::RawData {
+    pub fn payload(&self) -> flatdata::RawData<'_> {
         self.payload
     }
 
@@ -396,7 +404,7 @@ impl X {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -408,7 +416,7 @@ impl X {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("payload", schema::x::resources::PAYLOAD));
-            check("payload", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("payload", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
 
         Ok(Self {
@@ -514,6 +522,11 @@ pub struct IndexType32 {
 
 impl IndexType32 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 4]}
     }
@@ -536,14 +549,13 @@ impl IndexType32 {
     /// [`range`]: #method.range
     #[inline]
     pub fn value(&self) -> u64 {
-        let value = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 32);
-        unsafe { std::mem::transmute::<u64, u64>(value) }
+        flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 32)
     }
 
     #[inline]
     pub fn range(&self) -> std::ops::Range<u64> {
         let start = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 32);
-        let end = flatdata_read_bytes!(u64, self.data.as_ptr(), 0 + 4 * 8, 32);
+        let end = flatdata_read_bytes!(u64, self.data.as_ptr(), 32, 32);
         start..end
     }
 
@@ -582,7 +594,7 @@ impl IndexType32 {
 }
 
 impl flatdata::IndexStruct for IndexType32 {
-    const MAX_INDEX: u64 = u64::MAX >> (64 - 32);
+    const MAX_INDEX: u64 = u64::MAX >> 32;
 
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
@@ -649,7 +661,7 @@ impl<'a> MultiBuilder<'a> {
     ///
     /// [`S`]: struct.S.html
     #[inline]
-    pub fn add_s<'b>(&'b mut self) -> &'b mut super::n::S {
+    pub fn add_s(&mut self) -> &mut super::n::S {
         let old_len = self.data.len();
         let increment = 1 + <super::n::S as flatdata::Struct>::SIZE_IN_BYTES;
         self.data.resize(old_len + increment, 0);
@@ -691,7 +703,7 @@ impl<'a> flatdata::VariadicStruct<'a> for Multi {
     fn create(index: flatdata::TypeIndex, data: &'a [u8]) -> Self::Item
     {
         match index {
-                0 => MultiRef::S(super::n::S::from_bytes_slice(&data).expect("Corrupted data")),
+                0 => MultiRef::S(super::n::S::from_bytes_slice(data).expect("Corrupted data")),
             _ => panic!("invalid type index {} for variadic type MultiRef", index),
         }
     }
@@ -731,7 +743,7 @@ impl A {
     }
 
     #[inline]
-    pub fn multi(&self) -> &flatdata::MultiArrayView<Multi> {
+    pub fn multi(&self) -> &flatdata::MultiArrayView<'_, Multi> {
         &self.multi
     }
 
@@ -759,7 +771,7 @@ impl A {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -777,12 +789,12 @@ impl A {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("list", schema::a::resources::LIST));
-            check("list", |r| r.len(), max_size, resource.and_then(|x| <&[super::m::S]>::from_bytes(x)))?
+            check("list", |r| r.len(), max_size, resource.and_then(<&[super::m::S]>::from_bytes))?
         };
         let multi = {
             use flatdata::check_resource as check;
             let max_size = None;
-            let index_schema = &format!("index({})", schema::a::resources::MULTI);
+            let index_schema = format!("index({})", schema::a::resources::MULTI);
             let index = extend(storage.read("multi_index", &index_schema));
             let data = extend(storage.read("multi", schema::a::resources::MULTI));
             let result = match (index, data) {
@@ -862,7 +874,7 @@ impl ABuilder {
     /// [`list`]: struct.A.html#method.list
     /// [`ExternalVector::close`]: flatdata/struct.ExternalVector.html#method.close
     #[inline]
-    pub fn start_list(&self) -> ::std::io::Result<flatdata::ExternalVector<super::m::S>> {
+    pub fn start_list(&self) -> ::std::io::Result<flatdata::ExternalVector<'_, super::m::S>> {
         flatdata::create_external_vector(&*self.storage, "list", schema::a::resources::LIST)
     }
 
@@ -883,7 +895,7 @@ impl ABuilder {
     /// [`multi`]: struct.A.html#method.multi
     /// [`MultiVector::close`]: flatdata/struct.MultiVector.html#method.close
     #[inline]
-    pub fn start_multi(&self) -> ::std::io::Result<flatdata::MultiVector<Multi>> {
+    pub fn start_multi(&self) -> ::std::io::Result<flatdata::MultiVector<'_, Multi>> {
         flatdata::create_multi_vector(&*self.storage, "multi", schema::a::resources::MULTI)
     }
 

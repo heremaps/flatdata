@@ -6,6 +6,11 @@ pub struct S {
 
 impl S {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 8]}
     }
@@ -77,8 +82,7 @@ unsafe impl flatdata::NoOverlap for S {}
 impl S {
     #[inline]
     pub fn x(&self) -> u64 {
-        let value = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 64);
-        unsafe { std::mem::transmute::<u64, u64>(value) }
+        flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 64)
     }
 
 }
@@ -153,7 +157,7 @@ impl A {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -165,13 +169,13 @@ impl A {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("data", schema::a::resources::DATA));
-            check("data", |r| r.len(), max_size, resource.and_then(|x| <&[super::n::S]>::from_bytes(x)))?
+            check("data", |r| r.len(), max_size, resource.and_then(<&[super::n::S]>::from_bytes))?
         };
         let optional_data = {
             use flatdata::check_optional_resource as check;
             let max_size = None;
             let resource = extend(storage.read("optional_data", schema::a::resources::OPTIONAL_DATA));
-            check("optional_data", |r| r.len(), max_size, resource.and_then(|x| <&[super::n::S]>::from_bytes(x)))?
+            check("optional_data", |r| r.len(), max_size, resource.and_then(<&[super::n::S]>::from_bytes))?
         };
 
         Ok(Self {
@@ -209,7 +213,7 @@ impl ABuilder {
     /// [`data`]: struct.A.html#method.data
     /// [`ExternalVector::close`]: flatdata/struct.ExternalVector.html#method.close
     #[inline]
-    pub fn start_data(&self) -> ::std::io::Result<flatdata::ExternalVector<super::n::S>> {
+    pub fn start_data(&self) -> ::std::io::Result<flatdata::ExternalVector<'_, super::n::S>> {
         flatdata::create_external_vector(&*self.storage, "data", schema::a::resources::DATA)
     }
 
@@ -239,7 +243,7 @@ impl ABuilder {
     /// [`optional_data`]: struct.A.html#method.optional_data
     /// [`ExternalVector::close`]: flatdata/struct.ExternalVector.html#method.close
     #[inline]
-    pub fn start_optional_data(&self) -> ::std::io::Result<flatdata::ExternalVector<super::n::S>> {
+    pub fn start_optional_data(&self) -> ::std::io::Result<flatdata::ExternalVector<'_, super::n::S>> {
         flatdata::create_external_vector(&*self.storage, "optional_data", schema::a::resources::OPTIONAL_DATA)
     }
 

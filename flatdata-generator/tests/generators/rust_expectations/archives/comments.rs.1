@@ -12,7 +12,7 @@ impl Foo {
 
     // this is a comment about foo.bar
     #[inline]
-    pub fn bar(&self) -> flatdata::RawData {
+    pub fn bar(&self) -> flatdata::RawData<'_> {
         self.bar
     }
 
@@ -32,7 +32,7 @@ impl Foo {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -44,7 +44,7 @@ impl Foo {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("bar", schema::foo::resources::BAR));
-            check("bar", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("bar", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
 
 
@@ -114,7 +114,7 @@ impl Bar {
 
     /// this is a comment about bar.foo
     #[inline]
-    pub fn foo(&self) -> flatdata::RawData {
+    pub fn foo(&self) -> flatdata::RawData<'_> {
         self.foo
     }
 
@@ -134,7 +134,7 @@ impl Bar {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -146,7 +146,7 @@ impl Bar {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("foo", schema::bar::resources::FOO));
-            check("foo", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("foo", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
 
 

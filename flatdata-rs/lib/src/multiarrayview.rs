@@ -124,7 +124,7 @@ where
     }
 }
 
-fn debug_format<'a, Ts: 'a>(
+fn debug_format<'a, Ts>(
     name: &str,
     iter: MultiArrayViewIter<'a, Ts>,
     f: &mut fmt::Formatter,
@@ -258,7 +258,7 @@ mod tests {
     };
 
     fn create_view<'a>(storage: &'a MemoryResourceStorage, size: usize) -> MultiArrayView<'a, Ab> {
-        let mut mv = create_multi_vector::<Ab>(&*storage, "multivector", "Some schema")
+        let mut mv = create_multi_vector::<Ab>(storage, "multivector", "Some schema")
             .expect("failed to create MultiVector");
 
         for i in 0..size {
@@ -304,7 +304,7 @@ mod tests {
             otherwise => panic!("unexpected value: {:?}", otherwise),
         };
 
-        let values: Vec<_> = view.iter().rev().map(|x| value(x)).collect();
+        let values: Vec<_> = view.iter().rev().map(value).collect();
         assert_eq!(values, [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
     }
 
@@ -351,11 +351,11 @@ mod tests {
         for _ in 0..size {
             iter.next().unwrap();
         }
-        if let Some(_) = iter.next() {
-            assert!(false, "Iterator did not end properly");
+        if iter.next().is_some() {
+            panic!("Iterator did not end properly");
         }
-        if let Some(_) = iter.next() {
-            assert!(false, "Iterator did not fuse properly");
+        if iter.next().is_some() {
+            panic!("Iterator did not fuse properly");
         }
     }
 

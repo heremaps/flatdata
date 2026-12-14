@@ -14,7 +14,7 @@ fn test_cross_namespace_imported_enum() {
     let builder =
         app::MainBuilder::new(storage.clone()).expect("Failed to create builder");
     builder
-        .set_entries(&data.as_view())
+        .set_entries(data.as_view())
         .expect("Failed to set entries");
 
     let archive = app::Main::open(storage).expect("Failed to open archive");

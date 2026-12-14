@@ -19,6 +19,8 @@ where
     T: Struct,
 {
     fn from_bytes(mut data: &[u8]) -> Result<Self, ResourceStorageError> {
+        // `is_multiple_of` would require Rust 1.87
+        #[allow(clippy::manual_is_multiple_of)]
         if data.len() % T::SIZE_IN_BYTES != 0 {
             return Err(ResourceStorageError::UnexpectedDataSize);
         }
@@ -57,6 +59,7 @@ mod test {
     };
 
     #[test]
+    #[allow(clippy::reversed_empty_ranges)]
     fn range() {
         let mut vec: Vector<R> = Vector::with_len(3);
         vec[0].set_first_x(10);
@@ -90,7 +93,7 @@ mod test {
         let mut buffer = vec![255_u8; A::SIZE_IN_BYTES];
         buffer.extend(vec![0_u8; A::SIZE_IN_BYTES * 10]);
         let data = &buffer[..];
-        let view = <&[A]>::from_bytes(&data).unwrap();
+        let view = <&[A]>::from_bytes(data).unwrap();
         assert_eq!(11, view.len());
         let first = &view[0];
         assert_eq!(65535, first.x());
@@ -138,11 +141,11 @@ mod test {
         for _ in 0..size {
             iter.next().unwrap();
         }
-        if let Some(_) = iter.next() {
-            assert!(false, "Iterator did not end properly");
+        if iter.next().is_some() {
+            panic!("Iterator did not end properly");
         }
-        if let Some(_) = iter.next() {
-            assert!(false, "Iterator did not fuse properly");
+        if iter.next().is_some() {
+            panic!("Iterator did not fuse properly");
         }
     }
 
@@ -160,7 +163,7 @@ mod test {
 
         assert_eq!(view.len(), 10);
         assert_eq!(view[2..].len(), 8);
-        assert_eq!(view[2..].iter().next().unwrap().id(), 2);
+        assert_eq!(view.get(2).unwrap().id(), 2);
         assert_eq!(view[..8].len(), 8);
         assert_eq!(view[..8].iter().next().unwrap().id(), 0);
         assert_eq!(view[2..8].len(), 6);
