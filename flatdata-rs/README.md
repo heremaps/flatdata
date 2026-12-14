@@ -48,6 +48,37 @@ pub use my_schema::*;
 
 See the [documentation of generator.rs] for a more detailed explaination.
 
+## Local development
+
+`flatdata::generate` needs the Python [flatdata-generator]. If you don't
+configure anything, it creates a Python virtualenv in `OUT_DIR` and installs the
+released `flatdata-generator` from PyPI. That version may not match your local
+checkout. To build and test against the generator from this repository, use one
+of the following environment variables. Use absolute paths, because build
+scripts run from their own package directory. The commands below assume you
+run them from `flatdata-rs/`.
+
+**`FLATDATA_GENERATOR_PATH`**: path to the `flatdata-generator` source folder.
+This is what CI uses. The build script creates a virtualenv and installs the
+generator from that folder. It also reruns when the generator sources change.
+This option requires `python3` with the `venv` module.
+
+```sh
+FLATDATA_GENERATOR_PATH=$PWD/../flatdata-generator cargo test
+```
+
+**`FLATDATA_GENERATOR_BIN`**: path to an already installed `flatdata-generator`
+**executable**. It must not point to the source folder. No virtualenv is created
+and nothing is installed, so builds are faster. For example, after setting up
+the generator's own venv (e.g. `uv sync` in `flatdata-generator/`):
+
+```sh
+FLATDATA_GENERATOR_BIN=$PWD/../flatdata-generator/.venv/bin/flatdata-generator cargo test
+```
+
+Cargo does not track changes to the generator in this mode. After you change the
+generator, force the code to be regenerated, e.g. with `cargo clean`.
+
 [travis]: https://travis-ci.org/heremaps/flatdata-rs
 [travis status]: https://travis-ci.org/heremaps/flatdata-rs.svg?branch=master
 [latest version]: https://img.shields.io/crates/v/flatdata.svg
@@ -57,3 +88,4 @@ See the [documentation of generator.rs] for a more detailed explaination.
 [archive schema]: tests/coappearances/assets/coappearances.flatdata
 [tests/coappearances]: tests/coappearances
 [documentation of generator.rs]: lib/src/generator.rs
+[flatdata-generator]: ../flatdata-generator

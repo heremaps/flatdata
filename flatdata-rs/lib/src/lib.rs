@@ -157,6 +157,8 @@ const DEBUG_PREVIEW_LEN: usize = 10;
 mod bytereader;
 #[macro_use]
 mod bytewriter;
+#[cfg(test)]
+mod bytetest;
 
 mod arrayview;
 mod error;
