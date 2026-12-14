@@ -69,3 +69,33 @@ TEST_CASE( "Slowly growing data in vector", "[Vector]" )
         REQUIRE( new_item.value == i );
     }
 }
+TEST_CASE( "Shrinking vector does not leak stale data into new elements", "[Vector]" )
+{
+    Vector< SignedStruct > data;
+    auto item = data.grow( );
+    item.a = -1;
+    item.b = 0xFFFFFFFF;
+    item.c = -1;
+    item.d = 0xFFFFFFFF;
+    data.pop_back( );
+    auto fresh = data.grow( );
+    CHECK( fresh.a == 0 );
+    CHECK( fresh.b == 0u );
+    CHECK( fresh.c == 0 );
+    CHECK( fresh.d == 0u );
+
+    data.resize( 4 );
+    for ( size_t i = 0; i < 4; ++i )
+    {
+        data[ i ].a = -1;
+        data[ i ].b = 0xFFFFFFFF;
+        data[ i ].c = -1;
+        data[ i ].d = 0xFFFFFFFF;
+    }
+    data.resize( 1 );
+    fresh = data.grow( );
+    CHECK( fresh.a == 0 );
+    CHECK( fresh.b == 0u );
+    CHECK( fresh.c == 0 );
+    CHECK( fresh.d == 0u );
+}

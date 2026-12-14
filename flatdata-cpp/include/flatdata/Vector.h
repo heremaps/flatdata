@@ -8,6 +8,7 @@
 #include "ArrayView.h"
 #include "internal/Constants.h"
 
+#include <algorithm>
 #include <type_traits>
 #include <vector>
 
@@ -48,6 +49,12 @@ public:
     operator ArrayView< ConstValueType >( ) const;
 
 private:
+    void clear_padding( );
+
+private:
+    // Invariant: the trailing PADDING_SIZE bytes are always zero. grow() relies on this, since
+    // the new element starts in the old padding and writers only touch the bits of the fields
+    // being set. Shrinking operations re-establish the invariant.
     std::vector< typename std::remove_pointer< StreamType >::type > m_data;
 };
 
@@ -134,7 +141,13 @@ template < typename T >
 void
 Vector< T >::resize( size_t size )
 {
-    m_data.resize( size * T::size_in_bytes( ) + PADDING_SIZE );
+    size_t new_size = size * T::size_in_bytes( ) + PADDING_SIZE;
+    bool shrinking = new_size < m_data.size( );
+    m_data.resize( new_size );
+    if ( shrinking )
+    {
+        clear_padding( );
+    }
 }
 
 template < typename T >
@@ -158,6 +171,14 @@ void
 Vector< T >::pop_back( )
 {
     m_data.resize( m_data.size( ) - T::size_in_bytes( ) );
+    clear_padding( );
+}
+
+template < typename T >
+void
+Vector< T >::clear_padding( )
+{
+    std::fill( m_data.end( ) - PADDING_SIZE, m_data.end( ), 0 );
 }
 
 template < typename T >
