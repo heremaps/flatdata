@@ -12,12 +12,15 @@ use std::{
 type MemoryStorageStream = Arc<Mutex<Cursor<Vec<u8>>>>;
 
 /// Internal storage of data in memory.
+/// Make sure to always lock members in the same order as they appear here.
 #[derive(Default, Clone)]
 struct MemoryStorage {
     // Streams of resources that were written.
     streams: Arc<Mutex<BTreeMap<PathBuf, MemoryStorageStream>>>,
     // Data of resources that were opened for reading.
     resources: Arc<Mutex<BTreeMap<PathBuf, Arc<Vec<u8>>>>>,
+    // Removed data kept around because we promise to never unmap data
+    graveyard: Arc<Mutex<Vec<Arc<Vec<u8>>>>>,
 }
 
 impl fmt::Debug for MemoryStorage {
@@ -28,14 +31,14 @@ impl fmt::Debug for MemoryStorage {
             self.streams
                 .lock()
                 .unwrap()
-                .iter()
-                .map(|(path, _)| path.display())
+                .keys()
+                .map(|path| path.display())
                 .collect::<Vec<_>>(),
             self.resources
                 .lock()
                 .unwrap()
-                .iter()
-                .map(|(path, _)| path.display())
+                .keys()
+                .map(|path| path.display())
                 .collect::<Vec<_>>(),
         )
     }
@@ -92,13 +95,13 @@ impl ResourceStorage for MemoryResourceStorage {
     fn exists(&self, resource_name: &str) -> bool {
         let resource_path = self.path.join(resource_name);
         self.storage
-            .resources
+            .streams
             .lock()
             .unwrap()
             .contains_key(&resource_path)
             || self
                 .storage
-                .streams
+                .resources
                 .lock()
                 .unwrap()
                 .contains_key(&resource_path)
@@ -107,35 +110,31 @@ impl ResourceStorage for MemoryResourceStorage {
     fn remove(&self, resource_name: &str) -> Result<(), io::Error> {
         let resource_path = self.path.join(resource_name);
         self.storage.streams.lock().unwrap().remove(&resource_path);
-        self.storage
+        let data = self
+            .storage
             .resources
             .lock()
             .unwrap()
             .remove(&resource_path);
+        // Keep the data alive in case somebody already started using it
+        if let Some(data) = data {
+            self.storage.graveyard.lock().unwrap().push(data);
+        }
         Ok(())
     }
 
     fn read_resource(&self, resource_name: &str) -> Result<&[u8], io::Error> {
         let resource_path = self.path.join(resource_name);
-        if !self
-            .storage
-            .resources
-            .lock()
-            .unwrap()
-            .contains_key(&resource_path)
-        {
-            let streams = self.storage.streams.lock().unwrap();
+        let streams = self.storage.streams.lock().unwrap();
+        let mut resources = self.storage.resources.lock().unwrap();
+        if !resources.contains_key(&resource_path) {
             let stream = streams.get(&resource_path);
             match stream {
                 Some(stream) => {
                     // Resource is not yet opened, but there is a stream it was written to
                     // => copy the stream as resource data.
                     let data = Arc::new(stream.lock().unwrap().get_ref().clone());
-                    self.storage
-                        .resources
-                        .lock()
-                        .unwrap()
-                        .insert(resource_path.clone(), data);
+                    resources.insert(resource_path.clone(), data);
                 }
                 None => {
                     return Err(io::Error::new(
@@ -145,7 +144,7 @@ impl ResourceStorage for MemoryResourceStorage {
                 }
             }
         }
-        let data = &self.storage.resources.lock().unwrap()[&resource_path];
+        let data = &resources[&resource_path];
         // We cannot prove to Rust that the buffer will live as long as the storage
         // (we never delete mappings), so we need to manually extend lifetime
         let extended_lifetime_data = unsafe { slice::from_raw_parts(data.as_ptr(), data.len()) };
