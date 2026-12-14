@@ -72,6 +72,10 @@ pub fn generate(
     let schemas_path = schemas_path.as_ref();
     let out_dir = out_dir.as_ref();
 
+    // make sure we regenerate when switching between generators
+    println!("cargo:rerun-if-env-changed=FLATDATA_GENERATOR_BIN");
+    println!("cargo:rerun-if-env-changed=FLATDATA_GENERATOR_PATH");
+
     let generator_bin = if let Ok(bin_path) = env::var("FLATDATA_GENERATOR_BIN") {
         eprintln!("using provided generator binary {}", bin_path);
         PathBuf::from(bin_path)
@@ -110,7 +114,7 @@ pub fn generate(
 
     for entry in walkdir::WalkDir::new(schemas_path) {
         let entry = entry?;
-        if entry.path().extension().map_or(true, |x| x != "flatdata") {
+        if entry.path().extension() != Some(std::ffi::OsStr::new("flatdata")) {
             continue;
         }
 
@@ -150,13 +154,10 @@ pub fn generate(
             return Err(GeneratorError::Failure {
                 schema: entry.path().into(),
                 destination: result,
-                error: io::Error::new(
-                    io::ErrorKind::Other,
-                    match exit_code {
-                        Some(code) => format!("Failed to run the generator, exit code {}", code),
-                        None => "Failed to run the generator, no exit code".into(),
-                    },
-                ),
+                error: io::Error::other(match exit_code {
+                    Some(code) => format!("Failed to run the generator, exit code {}", code),
+                    None => "Failed to run the generator, no exit code".into(),
+                }),
             });
         }
 

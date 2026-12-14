@@ -4,6 +4,8 @@
 {{ enum.doc | rust_doc }}
 {% endif %}
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr({{ enum.type.name }})]
 pub enum {{ enum.name }} {
     {% for value in enum.values %}

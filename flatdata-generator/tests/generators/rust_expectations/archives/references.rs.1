@@ -25,6 +25,11 @@ pub struct IndexType32 {
 
 impl IndexType32 {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 4]}
     }
@@ -47,14 +52,13 @@ impl IndexType32 {
     /// [`range`]: #method.range
     #[inline]
     pub fn value(&self) -> u64 {
-        let value = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 32);
-        unsafe { std::mem::transmute::<u64, u64>(value) }
+        flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 32)
     }
 
     #[inline]
     pub fn range(&self) -> std::ops::Range<u64> {
         let start = flatdata_read_bytes!(u64, self.data.as_ptr(), 0, 32);
-        let end = flatdata_read_bytes!(u64, self.data.as_ptr(), 0 + 4 * 8, 32);
+        let end = flatdata_read_bytes!(u64, self.data.as_ptr(), 32, 32);
         start..end
     }
 
@@ -93,7 +97,7 @@ impl IndexType32 {
 }
 
 impl flatdata::IndexStruct for IndexType32 {
-    const MAX_INDEX: u64 = u64::MAX >> (64 - 32);
+    const MAX_INDEX: u64 = u64::MAX >> 32;
 
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
@@ -125,6 +129,11 @@ pub struct S {
 
 impl S {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 4]}
     }
@@ -196,8 +205,7 @@ unsafe impl flatdata::NoOverlap for S {}
 impl S {
     #[inline]
     pub fn x(&self) -> u32 {
-        let value = flatdata_read_bytes!(u32, self.data.as_ptr(), 0, 32);
-        unsafe { std::mem::transmute::<u32, u32>(value) }
+        flatdata_read_bytes!(u32, self.data.as_ptr(), 0, 32)
     }
 
 }
@@ -238,6 +246,11 @@ pub struct R {
 
 impl R {
     /// Unsafe since the struct might not be self-contained
+    ///
+    /// # Safety
+    ///
+    /// The caller must make sure that the struct is used in a self-contained way,
+    /// e.g. structs with ranges need to be followed by another struct in memory.
     pub unsafe fn new_unchecked( ) -> Self {
         Self{data : [0; 2]}
     }
@@ -309,14 +322,12 @@ unsafe impl flatdata::NoOverlap for R {}
 impl R {
     #[inline]
     pub fn ref_(&self) -> u32 {
-        let value = flatdata_read_bytes!(u32, self.data.as_ptr(), 0, 8);
-        unsafe { std::mem::transmute::<u32, u32>(value) }
+        flatdata_read_bytes!(u32, self.data.as_ptr(), 0, 8)
     }
 
     #[inline]
     pub fn ref2(&self) -> u32 {
-        let value = flatdata_read_bytes!(u32, self.data.as_ptr(), 8, 4);
-        unsafe { std::mem::transmute::<u32, u32>(value) }
+        flatdata_read_bytes!(u32, self.data.as_ptr(), 8, 4)
     }
 
 }
@@ -400,7 +411,7 @@ impl<'a> Multilist1Builder<'a> {
     ///
     /// [`S`]: struct.S.html
     #[inline]
-    pub fn add_s<'b>(&'b mut self) -> &'b mut super::n::S {
+    pub fn add_s(&mut self) -> &mut super::n::S {
         let old_len = self.data.len();
         let increment = 1 + <super::n::S as flatdata::Struct>::SIZE_IN_BYTES;
         self.data.resize(old_len + increment, 0);
@@ -442,7 +453,7 @@ impl<'a> flatdata::VariadicStruct<'a> for Multilist1 {
     fn create(index: flatdata::TypeIndex, data: &'a [u8]) -> Self::Item
     {
         match index {
-                0 => Multilist1Ref::S(super::n::S::from_bytes_slice(&data).expect("Corrupted data")),
+                0 => Multilist1Ref::S(super::n::S::from_bytes_slice(data).expect("Corrupted data")),
             _ => panic!("invalid type index {} for variadic type Multilist1Ref", index),
         }
     }
@@ -496,7 +507,7 @@ impl<'a> Multilist2Builder<'a> {
     ///
     /// [`S`]: struct.S.html
     #[inline]
-    pub fn add_s<'b>(&'b mut self) -> &'b mut super::n::S {
+    pub fn add_s(&mut self) -> &mut super::n::S {
         let old_len = self.data.len();
         let increment = 1 + <super::n::S as flatdata::Struct>::SIZE_IN_BYTES;
         self.data.resize(old_len + increment, 0);
@@ -538,7 +549,7 @@ impl<'a> flatdata::VariadicStruct<'a> for Multilist2 {
     fn create(index: flatdata::TypeIndex, data: &'a [u8]) -> Self::Item
     {
         match index {
-                0 => Multilist2Ref::S(super::n::S::from_bytes_slice(&data).expect("Corrupted data")),
+                0 => Multilist2Ref::S(super::n::S::from_bytes_slice(data).expect("Corrupted data")),
             _ => panic!("invalid type index {} for variadic type Multilist2Ref", index),
         }
     }
@@ -592,7 +603,7 @@ impl<'a> MultirefsBuilder<'a> {
     ///
     /// [`R`]: struct.R.html
     #[inline]
-    pub fn add_r<'b>(&'b mut self) -> &'b mut super::n::R {
+    pub fn add_r(&mut self) -> &mut super::n::R {
         let old_len = self.data.len();
         let increment = 1 + <super::n::R as flatdata::Struct>::SIZE_IN_BYTES;
         self.data.resize(old_len + increment, 0);
@@ -634,7 +645,7 @@ impl<'a> flatdata::VariadicStruct<'a> for Multirefs {
     fn create(index: flatdata::TypeIndex, data: &'a [u8]) -> Self::Item
     {
         match index {
-                0 => MultirefsRef::R(super::n::R::from_bytes_slice(&data).expect("Corrupted data")),
+                0 => MultirefsRef::R(super::n::R::from_bytes_slice(data).expect("Corrupted data")),
             _ => panic!("invalid type index {} for variadic type MultirefsRef", index),
         }
     }
@@ -677,22 +688,22 @@ impl A {
     }
 
     #[inline]
-    pub fn multilist1(&self) -> Option<&flatdata::MultiArrayView<Multilist1>> {
+    pub fn multilist1(&self) -> Option<&flatdata::MultiArrayView<'_, Multilist1>> {
         self.multilist1.as_ref()
     }
 
     #[inline]
-    pub fn multilist2(&self) -> &flatdata::MultiArrayView<Multilist2> {
+    pub fn multilist2(&self) -> &flatdata::MultiArrayView<'_, Multilist2> {
         &self.multilist2
     }
 
     #[inline]
-    pub fn raw1(&self) -> Option<flatdata::RawData> {
+    pub fn raw1(&self) -> Option<flatdata::RawData<'_>> {
         self.raw1
     }
 
     #[inline]
-    pub fn raw2(&self) -> flatdata::RawData {
+    pub fn raw2(&self) -> flatdata::RawData<'_> {
         self.raw2
     }
 
@@ -702,7 +713,7 @@ impl A {
     }
 
     #[inline]
-    pub fn multirefs(&self) -> &flatdata::MultiArrayView<Multirefs> {
+    pub fn multirefs(&self) -> &flatdata::MultiArrayView<'_, Multirefs> {
         &self.multirefs
     }
 
@@ -729,7 +740,7 @@ impl A {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -741,18 +752,18 @@ impl A {
             use flatdata::check_optional_resource as check;
             let max_size = Some(16);
             let resource = extend(storage.read("list1", schema::a::resources::LIST1));
-            check("list1", |r| r.len(), max_size, resource.and_then(|x| <&[super::n::S]>::from_bytes(x)))?
+            check("list1", |r| r.len(), max_size, resource.and_then(<&[super::n::S]>::from_bytes))?
         };
         let list2 = {
             use flatdata::check_resource as check;
             let max_size = Some(16);
             let resource = extend(storage.read("list2", schema::a::resources::LIST2));
-            check("list2", |r| r.len(), max_size, resource.and_then(|x| <&[super::n::S]>::from_bytes(x)))?
+            check("list2", |r| r.len(), max_size, resource.and_then(<&[super::n::S]>::from_bytes))?
         };
         let multilist1 = {
             use flatdata::check_optional_resource as check;
             let max_size = Some(16);
-            let index_schema = &format!("index({})", schema::a::resources::MULTILIST1);
+            let index_schema = format!("index({})", schema::a::resources::MULTILIST1);
             let index = extend(storage.read("multilist1_index", &index_schema));
             let data = extend(storage.read("multilist1", schema::a::resources::MULTILIST1));
             let result = match (index, data) {
@@ -774,7 +785,7 @@ impl A {
         let multilist2 = {
             use flatdata::check_resource as check;
             let max_size = Some(16);
-            let index_schema = &format!("index({})", schema::a::resources::MULTILIST2);
+            let index_schema = format!("index({})", schema::a::resources::MULTILIST2);
             let index = extend(storage.read("multilist2_index", &index_schema));
             let data = extend(storage.read("multilist2", schema::a::resources::MULTILIST2));
             let result = match (index, data) {
@@ -797,24 +808,24 @@ impl A {
             use flatdata::check_optional_resource as check;
             let max_size = Some(16);
             let resource = extend(storage.read("raw1", schema::a::resources::RAW1));
-            check("raw1", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("raw1", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
         let raw2 = {
             use flatdata::check_resource as check;
             let max_size = Some(16);
             let resource = extend(storage.read("raw2", schema::a::resources::RAW2));
-            check("raw2", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("raw2", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
         let refs = {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("refs", schema::a::resources::REFS));
-            check("refs", |r| r.len(), max_size, resource.and_then(|x| <&[super::n::R]>::from_bytes(x)))?
+            check("refs", |r| r.len(), max_size, resource.and_then(<&[super::n::R]>::from_bytes))?
         };
         let multirefs = {
             use flatdata::check_resource as check;
             let max_size = None;
-            let index_schema = &format!("index({})", schema::a::resources::MULTIREFS);
+            let index_schema = format!("index({})", schema::a::resources::MULTIREFS);
             let index = extend(storage.read("multirefs_index", &index_schema));
             let data = extend(storage.read("multirefs", schema::a::resources::MULTIREFS));
             let result = match (index, data) {
@@ -875,7 +886,7 @@ impl ABuilder {
     /// [`list1`]: struct.A.html#method.list1
     /// [`ExternalVector::close`]: flatdata/struct.ExternalVector.html#method.close
     #[inline]
-    pub fn start_list1(&self) -> ::std::io::Result<flatdata::ExternalVector<super::n::S>> {
+    pub fn start_list1(&self) -> ::std::io::Result<flatdata::ExternalVector<'_, super::n::S>> {
         flatdata::create_external_vector(&*self.storage, "list1", schema::a::resources::LIST1)
     }
 
@@ -905,7 +916,7 @@ impl ABuilder {
     /// [`list2`]: struct.A.html#method.list2
     /// [`ExternalVector::close`]: flatdata/struct.ExternalVector.html#method.close
     #[inline]
-    pub fn start_list2(&self) -> ::std::io::Result<flatdata::ExternalVector<super::n::S>> {
+    pub fn start_list2(&self) -> ::std::io::Result<flatdata::ExternalVector<'_, super::n::S>> {
         flatdata::create_external_vector(&*self.storage, "list2", schema::a::resources::LIST2)
     }
 
@@ -926,7 +937,7 @@ impl ABuilder {
     /// [`multilist1`]: struct.A.html#method.multilist1
     /// [`MultiVector::close`]: flatdata/struct.MultiVector.html#method.close
     #[inline]
-    pub fn start_multilist1(&self) -> ::std::io::Result<flatdata::MultiVector<Multilist1>> {
+    pub fn start_multilist1(&self) -> ::std::io::Result<flatdata::MultiVector<'_, Multilist1>> {
         flatdata::create_multi_vector(&*self.storage, "multilist1", schema::a::resources::MULTILIST1)
     }
 
@@ -948,7 +959,7 @@ impl ABuilder {
     /// [`multilist2`]: struct.A.html#method.multilist2
     /// [`MultiVector::close`]: flatdata/struct.MultiVector.html#method.close
     #[inline]
-    pub fn start_multilist2(&self) -> ::std::io::Result<flatdata::MultiVector<Multilist2>> {
+    pub fn start_multilist2(&self) -> ::std::io::Result<flatdata::MultiVector<'_, Multilist2>> {
         flatdata::create_multi_vector(&*self.storage, "multilist2", schema::a::resources::MULTILIST2)
     }
 
@@ -1011,7 +1022,7 @@ impl ABuilder {
     /// [`refs`]: struct.A.html#method.refs
     /// [`ExternalVector::close`]: flatdata/struct.ExternalVector.html#method.close
     #[inline]
-    pub fn start_refs(&self) -> ::std::io::Result<flatdata::ExternalVector<super::n::R>> {
+    pub fn start_refs(&self) -> ::std::io::Result<flatdata::ExternalVector<'_, super::n::R>> {
         flatdata::create_external_vector(&*self.storage, "refs", schema::a::resources::REFS)
     }
 
@@ -1032,7 +1043,7 @@ impl ABuilder {
     /// [`multirefs`]: struct.A.html#method.multirefs
     /// [`MultiVector::close`]: flatdata/struct.MultiVector.html#method.close
     #[inline]
-    pub fn start_multirefs(&self) -> ::std::io::Result<flatdata::MultiVector<Multirefs>> {
+    pub fn start_multirefs(&self) -> ::std::io::Result<flatdata::MultiVector<'_, Multirefs>> {
         flatdata::create_multi_vector(&*self.storage, "multirefs", schema::a::resources::MULTIREFS)
     }
 

@@ -10,7 +10,7 @@ impl X {
     }
 
     #[inline]
-    pub fn payload(&self) -> flatdata::RawData {
+    pub fn payload(&self) -> flatdata::RawData<'_> {
         self.payload
     }
 
@@ -30,7 +30,7 @@ impl X {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]
@@ -42,7 +42,7 @@ impl X {
             use flatdata::check_resource as check;
             let max_size = None;
             let resource = extend(storage.read("payload", schema::x::resources::PAYLOAD));
-            check("payload", |r| r.len(), max_size, resource.map(|x| flatdata::RawData::new(x)))?
+            check("payload", |r| r.len(), max_size, resource.map(flatdata::RawData::new))?
         };
 
         Ok(Self {
@@ -138,7 +138,7 @@ impl A {
     {
         #[allow(unused_imports)]
         use flatdata::SliceExt;
-        #[allow(unused_variables)]
+        #[allow(unused_imports)]
         use flatdata::ResourceStorageError as Error;
         // extend lifetime since Rust cannot know that we reference a cache here
         #[allow(unused_variables)]

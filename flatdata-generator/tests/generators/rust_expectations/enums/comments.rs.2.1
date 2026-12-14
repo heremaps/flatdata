@@ -1,5 +1,7 @@
 /// This is a comment about Bar
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u64)]
 pub enum Bar {
     /// This is a comment about Bar.a

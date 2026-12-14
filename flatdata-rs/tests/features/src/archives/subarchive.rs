@@ -27,7 +27,7 @@ fn test() {
                     .create_output_stream("/my_test/optional_data/payload.schema")
                     .expect("Failed to overwrite schema");
                 stream
-                    .write(b"broken stuff")
+                    .write_all(b"broken stuff")
                     .expect("Failed to overwrite schema");
                 stream.flush().expect("Failed to overwrite schema");
             }

@@ -142,10 +142,7 @@ impl ResourceStorage for TarArchiveResourceStorage {
     }
 
     fn create_output_stream(&self, _resource_name: &str) -> Result<Box<dyn Stream>, io::Error> {
-        Err(io::Error::new(
-            io::ErrorKind::Other,
-            "Writing to tar archives is not supported",
-        ))
+        Err(io::Error::other("Writing to tar archives is not supported"))
     }
 }
 

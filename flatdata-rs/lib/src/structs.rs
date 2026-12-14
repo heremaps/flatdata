@@ -147,7 +147,8 @@ mod test {
     }
 
     #[test]
+    #[allow(clippy::assertions_on_constants)]
     fn test_range() {
-        assert_eq!(<R as Struct>::IS_OVERLAPPING_WITH_NEXT, true);
+        assert!(<R as Struct>::IS_OVERLAPPING_WITH_NEXT);
     }
 }

@@ -1,4 +1,6 @@
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(i8)]
 pub enum EnumI8 {
     FooI8Neg = -128,
@@ -513,6 +515,8 @@ impl flatdata::helper::Int for EnumI8 {
     const IS_SIGNED: bool = true;
 }
 #[derive(Debug, PartialEq, Eq)]
+// Hidden variants for unknown values are not meant as a non-exhaustive marker
+#[allow(clippy::manual_non_exhaustive)]
 #[repr(u8)]
 pub enum EnumU8 {
     FooU8Pos = 255,

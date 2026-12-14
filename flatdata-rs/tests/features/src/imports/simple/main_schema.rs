@@ -13,7 +13,7 @@ fn test_imported_types_in_archive() {
 
     let builder = app::ABuilder::new(storage.clone()).expect("Failed to create builder");
     builder
-        .set_data(&data.as_view())
+        .set_data(data.as_view())
         .expect("Failed to set data");
 
     let archive = app::A::open(storage).expect("Failed to open archive");
