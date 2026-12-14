@@ -157,7 +157,8 @@ where
 {
     type Output = Idx::Output;
     fn index(&self, index: Idx) -> &Idx::Output {
-        &self.data[index]
+        let len = self.data.len() - 1;
+        &self.data[..len][index]
     }
 }
 
@@ -168,7 +169,8 @@ where
     T: Struct + Overlap,
 {
     fn index_mut(&mut self, index: usize) -> &mut T {
-        &mut self.data[index]
+        let len = self.data.len() - 1;
+        &mut self.data[..len][index]
     }
 }
 
