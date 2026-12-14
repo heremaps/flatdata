@@ -291,7 +291,6 @@ calculate( const char* archive_path )
 
     flatdata::Vector< co::Degree > vertex_degrees( graph.vertices( ).size( ) );
     auto edges = graph.edges( );
-    edges = edges.slice_before( edges.size( ) - 1 );  // skip sentinel
     for ( auto e : edges )
     {
         vertex_degrees[ e.a_ref ].value = vertex_degrees[ e.a_ref ].value + 1;
@@ -370,7 +369,7 @@ read( const char* archive_path )
         auto chapters = graph.chapters( ).slice( edge.chapters_range );
         for ( size_t chapter_ref = 0; chapter_ref < chapters.size( ); ++chapter_ref )
         {
-            auto chapter = graph.chapters( )[ chapter_ref ];
+            auto chapter = chapters[ chapter_ref ];
             std::cout << chapter.major.as< uint32_t >( ) << "." << chapter.minor.as< uint32_t >( )
                       << ( chapter_ref + 1 < chapters.size( ) ? ", " : "." );
         }
