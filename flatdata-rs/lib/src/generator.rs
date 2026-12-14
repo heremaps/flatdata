@@ -99,7 +99,7 @@ pub fn generate(
             path
         } else {
             eprintln!("installing flatdata-generator from PyPI");
-            PathBuf::from("flatdata-generator==0.4.6")
+            PathBuf::from("flatdata-generator==0.4.13")
         };
         let _ = Command::new(out_dir.join("bin/pip3"))
             .arg("install")
