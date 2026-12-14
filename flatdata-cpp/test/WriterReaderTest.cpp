@@ -182,6 +182,29 @@ TEST_CASE( "Read enum", "[Reader]" )
     test_value< Reader, TestEnum, 3, 2, false >( TestEnum::Value_1 );
 }
 
+TEST_CASE( "Write negative signed enum does not touch surrounding bits", "[Writer]" )
+{
+    enum class SignedTestEnum : int8_t
+    {
+        Minus_One = -1
+    };
+
+    std::array< uint8_t, 16 > buffer = { { 0 } };
+    Writer< SignedTestEnum, 3, 2, 0 > writer{ buffer.data( ) };
+    writer = SignedTestEnum::Minus_One;
+
+    // only bits [3, 5) must be set
+    REQUIRE( buffer[ 0 ] == 0x18 );
+    for ( size_t i = 1; i < buffer.size( ); i++ )
+    {
+        REQUIRE( buffer[ i ] == 0 );
+    }
+
+    Reader< SignedTestEnum, 3, 2, 0 > reader{ buffer.data( ) };
+    SignedTestEnum result = reader;
+    REQUIRE( result == SignedTestEnum::Minus_One );
+}
+
 TEST_CASE( "Range", "[Read/Write]" )
 {
     std::array< uint8_t, 64 > buffer = { { 0 } };
