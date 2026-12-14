@@ -26,7 +26,7 @@ macro_rules! flatdata_write_bytes {
     ($T:tt; $value:expr, $data:expr, $offset:expr, $num_bits:expr) => {{
         debug_assert!($num_bits <= 64, "num_bits cannot be > 64");
 
-        let destination = &mut $data[$offset / 8] as *mut u8;
+        let destination = $data[$offset / 8..].as_mut_ptr();
         let bit_offset : usize = $offset % 8;
 
         let mut value_to_store = $value as u64;
@@ -65,7 +65,7 @@ macro_rules! flatdata_write_bytes {
         // one byte might be missing
         let batched_bits_written = num_bytes * 8 - bit_offset;
         if batched_bits_written < $num_bits {
-            let destination = unsafe{destination.add(num_bytes)};
+            let destination = $data[$offset / 8 + num_bytes..].as_mut_ptr();
             value_to_store >>= batched_bits_written % (num_bytes * 8);
             value_mask >>= batched_bits_written % (num_bytes * 8);
             unsafe {
@@ -78,9 +78,6 @@ macro_rules! flatdata_write_bytes {
     }};
     ($T:tt; $value:expr, $data:expr, $offset:expr) => {
         flatdata_write_bytes!($T; $value, $data, $offset, ::std::mem::size_of::<$T>() * 8)
-    };
-    ($T:tt; $value:expr, $data:expr) => {
-        flatdata_write_bytes!($T, $value, $data, 0, ::std::mem::size_of::<$T>() * 8)
     };
 }
 
