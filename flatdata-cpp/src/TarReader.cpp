@@ -144,6 +144,10 @@ read_tar_file_entries( MemoryDescriptor data )
             }
 
             const size_t file_size = decode_numeric_field( header.size, sizeof( header.size ) );
+            if ( file_size > data.size( ) - offset )
+            {
+                throw std::runtime_error( "Unexpected end of TAR file" );
+            }
 
             TarFileEntry file;
             file.name = file_name;
