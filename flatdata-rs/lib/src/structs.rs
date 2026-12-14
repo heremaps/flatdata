@@ -64,6 +64,9 @@ pub trait Overlap {}
 /// A specialized Struct factory producing Index items.
 /// Used primarily by the MultiVector/MultiArrayView.
 pub trait IndexStruct: Struct {
+    /// Largest value that can be stored in this index
+    const MAX_INDEX: u64;
+
     /// Provide getter for index
     fn range(&self) -> std::ops::Range<usize>;
 

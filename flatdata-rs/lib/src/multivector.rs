@@ -149,8 +149,19 @@ where
     }
 
     fn add_to_index(&mut self) -> io::Result<()> {
+        let new_size = self.size_flushed + self.data.len();
+        if new_size as u64 > <Ts::Index as IndexStruct>::MAX_INDEX {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!(
+                    "MultiVector data size {} exceeds maximum offset {} storable in its index",
+                    new_size,
+                    <Ts::Index as IndexStruct>::MAX_INDEX
+                ),
+            ));
+        }
         let idx_mut = self.index.grow()?;
-        Ts::Index::set_index(idx_mut, self.size_flushed + self.data.len());
+        Ts::Index::set_index(idx_mut, new_size);
         Ok(())
     }
 
@@ -279,6 +290,36 @@ mod tests {
                 assert_eq!(a.y(), 2);
             }
             AbRef::B(_) => panic!("unexpected variant B"),
+        }
+    }
+
+    fn fill_multi_vector_with_b(num_items: usize) -> Result<(), crate::ResourceStorageError> {
+        let storage = MemoryResourceStorage::new("/root/resources");
+        let mut mv = create_multi_vector::<Ab>(&*storage, "multivector", "Some schema")
+            .expect("failed to create MultiVector");
+        for _ in 0..num_items {
+            // each B item takes 3 bytes: 1 byte type tag + 2 bytes data
+            mv.grow()
+                .map_err(|e| crate::ResourceStorageError::from_io_error(e, "multivector".into()))?
+                .add_b();
+        }
+        mv.close().map(|_| ())
+    }
+
+    #[test]
+    fn test_multi_vector_max_index() {
+        use crate::IndexStruct;
+        assert_eq!(IndexType16::MAX_INDEX, u16::MAX as u64);
+
+        // sentinel ends up exactly at 3 * 21845 = 65535 = max storable value
+        fill_multi_vector_with_b(21845).expect("max index should be storable");
+
+        // sentinel would be 65538, which does not fit into 16 bits
+        match fill_multi_vector_with_b(21846) {
+            Err(crate::ResourceStorageError::Io(e, _)) => {
+                assert_eq!(e.kind(), std::io::ErrorKind::InvalidData)
+            }
+            other => panic!("expected InvalidData error, got {:?}", other),
         }
     }
 }

@@ -1269,6 +1269,8 @@ impl IndexType16 {
 }
 
 impl crate::IndexStruct for IndexType16 {
+    const MAX_INDEX: u64 = u64::MAX >> (64 - 16);
+
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
         let range = self.range();
