@@ -91,6 +91,8 @@ impl IndexType8 {
 }
 
 impl flatdata::IndexStruct for IndexType8 {
+    const MAX_INDEX: u64 = u64::MAX >> (64 - 8);
+
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
         let range = self.range();
@@ -180,6 +182,8 @@ impl IndexType16 {
 }
 
 impl flatdata::IndexStruct for IndexType16 {
+    const MAX_INDEX: u64 = u64::MAX >> (64 - 16);
+
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
         let range = self.range();
@@ -269,6 +273,8 @@ impl IndexType64 {
 }
 
 impl flatdata::IndexStruct for IndexType64 {
+    const MAX_INDEX: u64 = u64::MAX >> (64 - 64);
+
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
         let range = self.range();

@@ -5,6 +5,8 @@
 {{ structure.declaration(index) }}
 
 impl flatdata::IndexStruct for {{index.name}} {
+    const MAX_INDEX: u64 = u64::MAX >> (64 - {{ index.fields[0].type.width }});
+
     #[inline]
     fn range(&self) -> std::ops::Range<usize> {
         let range = self.range();
